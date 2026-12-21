@@ -104,6 +104,12 @@ python src/load_team_snapshots.py
 python src/load_player_snapshots.py
 python src/load_player_gameweek_stats.py
 ```
+## Tests
+
+```powershell
+python -m pip install requirements.txt
+python -m pytest
+```
 
 ## Organisation du code
 
@@ -127,10 +133,11 @@ sql/
 - Transformation et validation des six tables
 - Chargement dans PostgreSQL, avec clés primaires et étrangères
 - Historisation des joueurs et des équipes
+- Tests unitaires avec pytest (extraction, transformations, validations)
+
 
 **À venir**
 
-- Tests automatisés avec pytest
 - Orchestration avec Airflow
 - Transformations SQL avec dbt
 - Feature engineering et modèle de prédiction
