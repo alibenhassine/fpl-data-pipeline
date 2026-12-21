@@ -45,20 +45,20 @@ def transform_player_gameweek_stats(data, gameweek_id):
             "in_dreamteam": stats["in_dreamteam"],
             "played": stats["played"]
         })
-        df_player_gameweek_stats = pd.DataFrame(player_gameweek_stats)
+    df_player_gameweek_stats = pd.DataFrame(player_gameweek_stats)
 
-        numeric_string_columns = [
-        "influence",
-        "creativity",
-        "threat",
-        "ict_index",
-        "expected_goals",
-        "expected_assists",
-        "expected_goal_involvements",
-        "expected_goals_conceded"
-        ]
-        for col in numeric_string_columns:
-            df_player_gameweek_stats[col] = pd.to_numeric(df_player_gameweek_stats[col],errors="coerce")
+    numeric_string_columns = [
+    "influence",
+    "creativity",
+    "threat",
+    "ict_index",
+    "expected_goals",
+    "expected_assists",
+    "expected_goal_involvements",
+    "expected_goals_conceded"
+    ]
+    for col in numeric_string_columns:
+        df_player_gameweek_stats[col] = pd.to_numeric(df_player_gameweek_stats[col],errors="coerce")
 
     return df_player_gameweek_stats
 
