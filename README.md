@@ -60,8 +60,8 @@ Prérequis : Python, Docker et Git. Les commandes sont écrites pour Windows.
 **1. Récupérer le projet et installer les dépendances**
 
 ```powershell
-git clone <url-du-depot>
-cd <nom-du-depot>
+git clone https://github.com/alibenhassine/fpl-data-pipeline.git
+cd fpl-data-pipeline
 python -m venv venv
 venv\Scripts\activate
 python -m pip install -r requirements.txt
