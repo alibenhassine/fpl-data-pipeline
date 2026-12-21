@@ -80,7 +80,7 @@ DB_PASSWORD=votre_mot_de_passe
 Utiliser le même mot de passe que dans `.env` :
 
 ```powershell
-docker run --name postgres-foot -e POSTGRES_PASSWORD=votre_mot_de_passe -p 5432:5432 -d postgres
+docker run --name postgres-foot -e POSTGRES_PASSWORD=votre_mot_de_passe -p 5432:5432 -d postgres:18
 docker exec postgres-foot createdb -U postgres fpl_data_base
 docker cp sql/schema.sql postgres-foot:/tmp/schema.sql
 docker exec postgres-foot psql -U postgres -d fpl_data_base -f /tmp/schema.sql

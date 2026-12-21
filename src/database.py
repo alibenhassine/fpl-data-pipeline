@@ -1,5 +1,4 @@
-from sqlalchemy import create_engine, text, Table, MetaData
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import create_engine
 import os
 from dotenv import load_dotenv
 
@@ -19,30 +18,3 @@ DATABASE_URL = (
 )
 
 engine = create_engine(DATABASE_URL)
-
-
-
-def upsert_players(df_players, engine):
-    metadata = MetaData()
-    players_table = Table("players", metadata, autoload_with=engine)
-    records = df_players.to_dict(orient="records")
-    stmt = insert(players_table).values(records)
-    stmt = stmt.on_conflict_do_update(
-        index_element=['player_id'],
-        set_={
-            "first_name": stmt.excluded.first_name,
-            "second_name": stmt.excluded.second_name,
-            "web_name": stmt.excluded.web_name,
-            "known_name": stmt.excluded.known_name,
-            "code": stmt.excluded.code,
-            "opta_code": stmt.excluded.opta_code,
-            "birth_date": stmt.excluded.birth_date,
-            "team_join_date": stmt.excluded.team_join_date,
-            "player_position": stmt.excluded.player_position,
-            "region": stmt.excluded.region,
-            "team_id": stmt.excluded.team_id
-        }
-    )
-    with engine.begin() as connection:
-        connection.execute(stmt)
-    
