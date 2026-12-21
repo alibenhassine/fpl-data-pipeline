@@ -26,11 +26,11 @@ def transform_player_snapshots(data, gameweek_id, snapshot_timestamp):
             "value_season": player["value_season"]
         })
     df_player_snapshots = pd.DataFrame(player_snapshots)
-    numeric_string_columns = ["form", "chance_of_playing_this_round", 
+    numeric_string_columns = ["form", "chance_of_playing_this_round", "chance_of_playing_next_round",
                       "expected_points_next_gameweek", "expected_points_current_gameweek",
                       "selected_by_percent", "points_per_game", "value_form", "value_season"]
     for col in numeric_string_columns:
-        df_player_snapshots[col] = pd.to_numeric(df_player_snapshots[col], errors='coerce')
+        df_player_snapshots[col] = pd.to_numeric(df_player_snapshots[col], errors='coerce').astype("float64")
 
     return df_player_snapshots
 
