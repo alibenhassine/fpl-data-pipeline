@@ -48,23 +48,10 @@ def extract_gameweek(gw):
     return str(file_path)
     
 
-def read_json(path):
-    with open(path, 'r', encoding='utf-8') as file:
-        data = json.load(file)
-    return data
-
 #----------Workflow----------
 
-def extract_gameweeks(bootstrap_path):
-    data_bootstrap = read_json(bootstrap_path)
-    missing_gw  = get_missing_gameweeks(data_bootstrap)
-    print(f"Missing Gameweeks: {missing_gw}")
-    for gw in missing_gw:
-            extract_gameweek(gw)
-
-def extract_bootstrap_static():
+def fetch_bootstrap_data():
     url = "https://fantasy.premierleague.com/api/bootstrap-static/"
-    snapshot_timestamp = datetime.now(timezone.utc)
     try:
         response = requests.get(url, timeout=10)
         response.raise_for_status()
@@ -74,6 +61,18 @@ def extract_bootstrap_static():
         raise RuntimeError('FPL data failed to charge') from e
 
     data = response.json()
+    return data
+
+def extract_missing_gameweeks():
+    data = fetch_bootstrap_data()
+    missing_gw = get_missing_gameweeks(data)
+    print(f"Missing Gameweeks: {missing_gw}")
+    for gw in missing_gw:
+        extract_gameweek(gw)
+
+def extract_bootstrap_static():
+    snapshot_timestamp = datetime.now(timezone.utc)
+    data=fetch_bootstrap_data()
     raw_dir = BOOTSTRAP_DIR
     raw_dir.mkdir(parents=True, exist_ok=True)
     filename = snapshot_timestamp.strftime("%Y-%m-%dT%H-%M-%SZ.json")
@@ -84,7 +83,7 @@ def extract_bootstrap_static():
     return str(file_path)
 
 def run_pipeline():
-    bootstrap_path = extract_bootstrap_static()
-    extract_gameweeks(bootstrap_path)
+    extract_bootstrap_static()
+    extract_missing_gameweeks()
 if __name__ == "__main__":
     run_pipeline()

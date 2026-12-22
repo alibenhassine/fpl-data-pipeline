@@ -96,3 +96,58 @@ def test_extract_gameweek_raises_error_on_http_error(gameweek_dir, monkeypatch):
 
     with pytest.raises(RuntimeError, match="Gameweek 3"):
         sourcing.extract_gameweek(3)
+
+
+# ---------- Bootstrap, avec une API simulée ----------
+
+@pytest.fixture
+def bootstrap_dir(tmp_path, monkeypatch):
+    """Redirige les fichiers bootstrap vers un dossier temporaire."""
+    folder = tmp_path / "bootstrap-static"
+    monkeypatch.setattr(sourcing, "BOOTSTRAP_DIR", folder)
+    return folder
+
+
+def test_fetch_bootstrap_returns_data_without_saving_file(bootstrap_dir, monkeypatch):
+    data = {"events": [{"id": 1}]}
+    monkeypatch.setattr(requests, "get", lambda url, timeout: FakeResponse(data))
+
+    assert sourcing.fetch_bootstrap_data() == data
+    assert not bootstrap_dir.exists()
+
+
+def test_fetch_bootstrap_raises_error_on_timeout(monkeypatch):
+    def fake_get(url, timeout):
+        raise requests.Timeout()
+    monkeypatch.setattr(requests, "get", fake_get)
+
+    with pytest.raises(RuntimeError, match="Timeout"):
+        sourcing.fetch_bootstrap_data()
+
+
+def test_extract_bootstrap_saves_one_file(bootstrap_dir, monkeypatch):
+    data = {"events": [{"id": 1}]}
+    monkeypatch.setattr(sourcing, "fetch_bootstrap_data", lambda: data)
+
+    sourcing.extract_bootstrap_static()
+
+    files = list(bootstrap_dir.glob("*.json"))
+    assert len(files) == 1
+    assert json.loads(files[0].read_text(encoding="utf-8")) == data
+
+
+def test_extract_missing_gameweeks_downloads_only_missing_ones(gameweek_dir, monkeypatch):
+    gameweek_dir.mkdir()
+    (gameweek_dir / "GW01.json").touch()
+    data = {"events": [
+        {"id": 1, "finished": True},
+        {"id": 2, "finished": True},
+        {"id": 3, "finished": False}
+    ]}
+    downloaded = []
+    monkeypatch.setattr(sourcing, "fetch_bootstrap_data", lambda: data)
+    monkeypatch.setattr(sourcing, "extract_gameweek", lambda gw: downloaded.append(gw))
+
+    sourcing.extract_missing_gameweeks()
+
+    assert downloaded == [2]
