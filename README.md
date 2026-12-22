@@ -107,7 +107,7 @@ python src/load_player_gameweek_stats.py
 ## Tests
 
 ```powershell
-python -m pip install requirements.txt
+python -m pip install -r requirements.txt
 python -m pytest
 ```
 
